@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Brain Sites — Sites e landing pages estruturados do zero</title>
+<meta name="description" content="A Brain Sites projeta e constrói sites institucionais e landing pages sob medida — cada projeto pensado do zero, sem molde genérico." />
+<meta property="og:title" content="Brain Sites — Sites e landing pages estruturados do zero" />
+<meta property="og:description" content="Sites institucionais e landing pages sob medida, sem molde genérico." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#10192B" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310192B'/%3E%3Ctext x='50' y='70' font-size='56' font-family='Arial,sans-serif' font-weight='700' fill='%23F2A93C' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10192B;
+    --paper:#E7EAE4;
+    --marker:#F2A93C;
+    --marker-dim:rgba(242,169,60,0.14);
+    --line:rgba(16,25,43,0.14);
+    --line-dark:rgba(231,234,228,0.18);
+    --display:'Space Grotesk',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+    --body:'IBM Plex Sans',sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;scroll-padding-top:88px;}
+  body{
+    font-family:var(--body);
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.55;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  button{font:inherit;border:none;background:none;}
+  h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-0.01em;}
+  a,button{cursor:pointer;}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--marker);outline-offset:3px;}
+
+  /* ---------- noise texture ---------- */
+  .noise{
+    position:fixed;inset:0;pointer-events:none;z-index:998;opacity:0.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- custom cursor ---------- */
+  .cursor-dot,.cursor-ring{position:fixed;top:0;left:0;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);display:none;}
+  .cursor-dot{width:6px;height:6px;background:var(--marker);}
+  .cursor-ring{width:32px;height:32px;border:1.5px solid var(--ink);opacity:0.45;transition:width .2s,height .2s,opacity .2s,border-color .2s;}
+  .cursor-ring.hovered{width:52px;height:52px;border-color:var(--marker);opacity:.8;}
+  @media (pointer:fine){
+    body{cursor:none;}
+    a,button{cursor:none;}
+    .cursor-dot,.cursor-ring{display:block;}
+  }
+
+  /* ---------- small structural bits ---------- */
+  .tag{font-family:var(--mono);color:var(--marker);font-size:.8rem;letter-spacing:.03em;display:inline-block;margin-bottom:1.1rem;}
+  .tick{position:absolute;width:14px;height:14px;pointer-events:none;}
+  .tick::before,.tick::after{content:'';position:absolute;background:var(--marker);}
+  .tick::before{width:100%;height:1.5px;top:50%;left:0;transform:translateY(-50%);}
+  .tick::after{width:1.5px;height:100%;left:50%;top:0;transform:translateX(-50%);}
+  .tick-tl{top:-7px;left:-7px;} .tick-tr{top:-7px;right:-7px;}
+  .tick-bl{bottom:-7px;left:-7px;} .tick-br{bottom:-7px;right:-7px;}
+
+  .btn-solid,.btn-ghost{
+    font-family:var(--mono);font-size:.92rem;font-weight:500;
+    padding:.95rem 1.7rem;border-radius:5px;display:inline-flex;align-items:center;gap:.5rem;
+    transition:background .25s,color .25s,border-color .25s,transform .25s;
+  }
+  .btn-solid{background:var(--ink);color:var(--paper);border:1.5px solid var(--ink);}
+  .btn-solid:hover{background:var(--marker);border-color:var(--marker);color:var(--ink);transform:translateY(-2px);}
+  .btn-ghost{border:1.5px solid var(--line);color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--marker);color:var(--marker);}
+
+  /* ---------- reveal-on-scroll (JS-gated) ---------- */
+  .js .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease;}
+  .js .reveal.in-view{opacity:1;transform:none;}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+
+  /* ================= HEADER ================= */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:200;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:26px 5vw;transition:background .3s,padding .3s,border-color .3s;
+    border-bottom:1px solid transparent;
+  }
+  header.scrolled{background:rgba(231,234,228,0.88);backdrop-filter:blur(10px);border-bottom-color:var(--line);padding:16px 5vw;}
+  .logo{font-family:var(--display);font-size:1.25rem;font-weight:700;letter-spacing:-0.02em;}
+  .logo span{color:var(--marker);}
+  .nav-links{display:flex;gap:2.2rem;font-family:var(--mono);font-size:.85rem;}
+  .nav-links a{position:relative;}
+  .nav-links a::after{content:'';position:absolute;left:0;bottom:-5px;width:0;height:1px;background:var(--marker);transition:width .3s;}
+  .nav-links a:hover::after{width:100%;}
+  .nav-right{display:flex;align-items:center;gap:2.2rem;}
+  .menu-toggle{display:none;flex-direction:column;gap:5px;width:26px;}
+  .menu-toggle span{height:2px;background:var(--ink);width:100%;}
+
+  .mobile-nav{
+    position:fixed;inset:0;background:var(--ink);z-index:300;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2rem;
+    transform:translateY(-100%);transition:transform .5s ease;
+  }
+  .mobile-nav.open{transform:translateY(0);}
+  .mobile-nav a{font-family:var(--display);font-size:1.9rem;color:var(--paper);font-weight:600;}
+  .mobile-nav .close-btn{position:absolute;top:26px;right:6vw;color:var(--paper);font-size:1.6rem;}
+
+  /* ================= HERO ================= */
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:150px 5vw 90px;}
+  .hero-frame{
+    position:relative;max-width:900px;
+    border:1.5px dashed rgba(16,25,43,0.35);
+    padding:clamp(1.8rem,4vw,3rem);
+    animation:frameSolid .5s ease forwards;animation-delay:1.7s;
+  }
+  @keyframes frameSolid{to{border-style:solid;border-color:var(--line);}}
+  .frame-tag{position:absolute;top:-0.8rem;left:1.6rem;background:var(--paper);padding:0 .6rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;color:var(--ink);}
+
+  .eyebrow{font-family:var(--mono);font-size:.85rem;color:var(--marker);letter-spacing:.02em;margin-bottom:1.4rem;display:block;}
+
+  .hero-stage{display:grid;}
+  .wire-layer,.real-layer{grid-area:1/1;}
+  .wire-layer{display:flex;flex-direction:column;gap:1.1rem;animation:wireOut .6s ease forwards;animation-delay:1.15s;}
+  .wire-block{background:rgba(16,25,43,0.055);border:1.5px dashed rgba(16,25,43,0.32);border-radius:3px;}
+  .wire-h1{height:clamp(2.3rem,6.2vw,4.4rem);width:80%;}
+  .wire-h1.short{width:46%;}
+  .wire-sub{height:1.5rem;width:56%;margin-top:.5rem;}
+  .wire-row{display:flex;gap:1rem;margin-top:.9rem;}
+  .wire-btn{height:3rem;width:168px;border-radius:5px;}
+  .wire-btn.ghost{background:transparent;}
+  @keyframes wireOut{to{opacity:0;visibility:hidden;}}
+
+  .real-layer{opacity:0;clip-path:inset(0 100% 0 0);animation:revealIn .9s cubic-bezier(.65,0,.35,1) forwards;animation-delay:1.05s;}
+  @keyframes revealIn{to{opacity:1;clip-path:inset(0 0 0 0);}}
+
+  @media (prefers-reduced-motion:reduce){
+    .wire-layer{display:none;}
+    .real-layer{opacity:1;clip-path:none;}
+    .hero-frame{border-style:solid;border-color:var(--line);}
+  }
+
+  .hero h1{font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.08;max-width:15ch;}
+  .hero h1 span{color:var(--marker);}
+  .hero-sub{font-size:1.1rem;color:rgba(16,25,43,0.68);max-width:46ch;margin:1.8rem 0 2.2rem;}
+  .hero-cta{display:flex;gap:1.2rem;flex-wrap:wrap;align-items:center;}
+
+  /* ================= MARQUEE ================= */
+  .marquee{background:var(--ink);color:var(--paper);overflow:hidden;padding:20px 0;white-space:nowrap;border-top:1px solid var(--line-dark);border-bottom:1px solid var(--line-dark);}
+  .marquee-track{display:inline-flex;animation:scrollX 26s linear infinite;}
+  .marquee-track span{font-family:var(--mono);font-size:1.02rem;padding:0 2.2rem;color:rgba(231,234,228,0.55);}
+  .marquee-track span em{color:var(--marker);font-style:normal;}
+  @keyframes scrollX{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @media (prefers-reduced-motion:reduce){.marquee-track{animation-play-state:paused;}}
+
+  /* ================= SECTION SHELLS ================= */
+  .servicos{padding:130px 5vw;background:var(--paper);}
+  .processo{padding:130px 5vw;background:var(--ink);color:var(--paper);}
+  .stats-band{padding:70px 5vw;background:var(--paper);border-bottom:1px solid var(--line);}
+  .portfolio{padding:130px 5vw;background:var(--ink);color:var(--paper);}
+  .cta-final{padding:150px 5vw;background:var(--paper);}
+  footer{padding:56px 5vw 36px;background:var(--ink);color:rgba(231,234,228,0.6);}
+
+  .section-head{max-width:640px;margin-bottom:3.2rem;}
+  .section-head h2{font-size:clamp(1.9rem,3.6vw,2.7rem);}
+  .processo .tag,.portfolio .tag{color:var(--marker);}
+
+  /* ================= SERVICES BENTO ================= */
+  .servicos-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .servico-card{background:var(--paper);padding:2.4rem 2rem;position:relative;overflow:hidden;transition:background .3s;}
+  .servico-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:var(--marker);transform:scaleX(0);transform-origin:left;transition:transform .4s;}
+  .servico-card:hover::before{transform:scaleX(1);}
+  .servico-card:hover{background:var(--marker-dim);}
+  .servico-card .cat{font-family:var(--mono);font-size:.75rem;color:var(--marker);letter-spacing:.03em;}
+  .servico-card h3{font-size:1.35rem;margin:.9rem 0 .6rem;}
+  .servico-card p{font-size:.96rem;color:rgba(16,25,43,0.65);}
+  .s1{grid-column:span 3;} .s2{grid-column:span 3;}
+  .s3{grid-column:span 2;} .s4{grid-column:span 2;} .s5{grid-column:span 2;}
+  .s6{grid-column:span 6;display:flex;gap:2rem;align-items:center;flex-wrap:wrap;}
+  .s6 h3{margin:0;} .s6 p{max-width:52ch;}
+
+  /* ================= PROCESS ================= */
+  .processo-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2.2rem;margin-top:1rem;}
+  .step{padding-top:1.8rem;border-top:1px solid var(--line-dark);}
+  .step .num{font-family:var(--mono);font-size:1.4rem;color:var(--marker);}
+  .step h3{font-size:1.25rem;margin:.7rem 0 .5rem;}
+  .step p{font-size:.94rem;color:rgba(231,234,228,0.62);}
+
+  /* ================= STATS ================= */
+  .stats-row{display:flex;flex-wrap:wrap;gap:2.4rem 3rem;font-family:var(--mono);font-size:.95rem;color:rgba(16,25,43,0.7);}
+  .stats-row span em{color:var(--marker);font-style:normal;}
+
+  /* ================= PORTFOLIO ================= */
+  .portfolio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:1rem;}
+  .portfolio-item{
+    position:relative;background:var(--paper);color:var(--ink);border:1px solid var(--line);
+    padding:2.2rem;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;
+  }
+  .portfolio-item .cat{font-family:var(--mono);font-size:.75rem;color:var(--marker);margin-bottom:.8rem;}
+  .portfolio-item h3{font-size:1.35rem;margin-bottom:.5rem;}
+  .portfolio-item p{font-size:.94rem;color:rgba(16,25,43,0.65);}
+  .portfolio-item.cta-card{background:transparent;border:1.5px dashed var(--line-dark);color:var(--paper);}
+  .portfolio-item.cta-card p{color:rgba(231,234,228,0.6);}
+  .portfolio-item.cta-card .cat{color:var(--marker);}
+
+  /* ================= FINAL CTA ================= */
+  .cta-final .section-head{margin:0 auto 2.4rem;text-align:center;max-width:640px;}
+  .cta-final .tag{display:block;text-align:center;}
+  .cta-final-actions{display:flex;flex-direction:column;align-items:center;gap:1rem;}
+  .cta-final .btn-solid{background:var(--marker);border-color:var(--marker);color:var(--ink);font-size:1.02rem;padding:1.1rem 2.2rem;}
+  .cta-final .btn-solid:hover{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+  .cta-secondary{font-family:var(--mono);font-size:.9rem;border-bottom:1px solid var(--line);padding-bottom:2px;}
+  .cta-secondary:hover{border-color:var(--marker);color:var(--marker);}
+
+  /* ================= FOOTER ================= */
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2rem;align-items:flex-start;}
+  footer .logo{color:var(--paper);}
+  .footer-links{display:flex;gap:1.6rem;font-family:var(--mono);font-size:.85rem;flex-wrap:wrap;}
+  .footer-bottom{width:100%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;margin-top:2.4rem;padding-top:1.6rem;border-top:1px solid var(--line-dark);font-family:var(--mono);font-size:.8rem;}
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width:900px){
+    .nav-links,.nav-right .btn-ghost,header .btn-solid{display:none;}
+    .menu-toggle{display:flex;}
+    .s1,.s2,.s3,.s4,.s5,.s6{grid-column:span 3;}
+    .processo-steps{grid-template-columns:repeat(2,1fr);}
+    .portfolio-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:640px){
+    header{padding:20px 6vw;}
+    .hero{padding:120px 6vw 70px;}
+    .servicos,.processo,.portfolio,.cta-final{padding:90px 6vw;}
+    .s1,.s2,.s3,.s4,.s5,.s6{grid-column:span 6;}
+    .processo-steps{grid-template-columns:1fr;}
+    .portfolio-grid{grid-template-columns:1fr;}
+    .wire-btn{width:130px;}
+  }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+
+<div class="noise"></div>
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+
+<header>
+  <div class="logo">BRAIN<span>SITES</span></div>
+  <nav class="nav-links">
+    <a href="#servicos">Serviços</a>
+    <a href="#processo">Processo</a>
+    <a href="#projetos">Projetos</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <div class="nav-right">
+    <a href="#contato" class="btn-ghost">Orçamento</a>
+  </div>
+  <button class="menu-toggle" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+</header>
+
+<div class="mobile-nav">
+  <button class="close-btn" aria-label="Fechar menu">✕</button>
+  <a href="#servicos">Serviços</a>
+  <a href="#processo">Processo</a>
+  <a href="#projetos">Projetos</a>
+  <a href="#contato">Contato</a>
+</div>
+
+<section class="hero">
+  <div class="hero-frame">
+    <span class="frame-tag">[ HERO ]</span>
+    <span class="tick tick-tl"></span><span class="tick tick-tr"></span>
+    <span class="tick tick-bl"></span><span class="tick tick-br"></span>
+
+    <span class="eyebrow">[ Estúdio de sites &amp; landing pages ]</span>
+
+    <div class="hero-stage">
+      <div class="wire-layer" aria-hidden="true">
+        <div class="wire-block wire-h1"></div>
+        <div class="wire-block wire-h1 short"></div>
+        <div class="wire-block wire-sub"></div>
+        <div class="wire-row">
+          <div class="wire-btn"></div>
+          <div class="wire-btn ghost"></div>
+        </div>
+      </div>
+      <div class="real-layer">
+        <h1>Todo site começa como <span>rascunho</span>. O seu não vai parecer um.</h1>
+        <p class="hero-sub">A Brain Sites projeta e constrói sites institucionais e landing pages sob medida — cada projeto pensado do zero, sem molde genérico.</p>
+        <div class="hero-cta">
+          <a href="#contato" class="btn-solid">Pedir orçamento</a>
+          <a href="#processo" class="btn-ghost">Ver como trabalhamos →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span><em>//</em> feito à mão, linha por linha</span>
+    <span><em>//</em> 0 templates genéricos</span>
+    <span><em>//</em> responsivo em qualquer tela</span>
+    <span><em>//</em> pensado para converter</span>
+    <span><em>//</em> feito à mão, linha por linha</span>
+    <span><em>//</em> 0 templates genéricos</span>
+    <span><em>//</em> responsivo em qualquer tela</span>
+    <span><em>//</em> pensado para converter</span>
+  </div>
+</div>
+
+<section id="servicos" class="servicos">
+  <div class="section-head reveal">
+    <span class="tag">[ 01 / O QUE CONSTRUÍMOS ]</span>
+    <h2>Cada projeto, uma estrutura nova.</h2>
+  </div>
+  <div class="servicos-grid">
+    <article class="servico-card s1 reveal">
+      <span class="cat">[ SITE ]</span>
+      <h3>Sites institucionais</h3>
+      <p>Presença digital sólida, com estrutura própria pensada para transmitir confiança desde o primeiro clique.</p>
+    </article>
+    <article class="servico-card s2 reveal">
+      <span class="cat">[ LOJA ]</span>
+      <h3>E-commerce</h3>
+      <p>Loja virtual rápida e simples de navegar, pronta para vender todos os dias do ano.</p>
+    </article>
+    <article class="servico-card s3 reveal">
+      <span class="cat">[ LANDING PAGE ]</span>
+      <h3>Landing pages</h3>
+      <p>Página única, um objetivo só: transformar visita em contato, lead ou venda.</p>
+    </article>
+    <article class="servico-card s4 reveal">
+      <span class="cat">[ MANUTENÇÃO ]</span>
+      <h3>Suporte contínuo</h3>
+      <p>Ajustes, atualizações e um site que acompanha o ritmo do seu negócio.</p>
+    </article>
+    <article class="servico-card s5 reveal">
+      <span class="cat">[ SEO ]</span>
+      <h3>SEO técnico</h3>
+      <p>Estrutura otimizada desde a primeira linha de código para o Google encontrar você.</p>
+    </article>
+    <article class="servico-card s6 reveal">
+      <div>
+        <span class="cat">[ UI/UX ]</span>
+        <h3>Design de interface</h3>
+      </div>
+      <p>Layout claro e fácil de usar, que guia quem visita até a ação certa — sem enfeite que não serve pra nada.</p>
+    </article>
+  </div>
+</section>
+
+<section id="processo" class="processo">
+  <div class="section-head reveal">
+    <span class="tag">[ 02 / COMO FUNCIONA ]</span>
+    <h2>Do briefing ao ar, sem enrolação.</h2>
+  </div>
+  <div class="processo-steps">
+    <div class="step reveal">
+      <span class="num">01</span>
+      <h3>Briefing</h3>
+      <p>Entendemos seu negócio, seu público e o que esse site precisa resolver de verdade.</p>
+    </div>
+    <div class="step reveal">
+      <span class="num">02</span>
+      <h3>Estrutura</h3>
+      <p>Montamos a base: hierarquia de conteúdo, fluxo de navegação, wireframe.</p>
+    </div>
+    <div class="step reveal">
+      <span class="num">03</span>
+      <h3>Design &amp; desenvolvimento</h3>
+      <p>Layout autoral e código escrito à mão — rápido, responsivo, sem atalho de template.</p>
+    </div>
+    <div class="step reveal">
+      <span class="num">04</span>
+      <h3>Lançamento</h3>
+      <p>Colocamos no ar, testamos em detalhe e acompanhamos os primeiros resultados.</p>
+    </div>
+  </div>
+</section>
+
+<div class="stats-band">
+  <div class="stats-row reveal">
+    <span><em>//</em> no ar em até 3 semanas</span>
+    <span><em>//</em> 100% responsivo</span>
+    <span><em>//</em> 0 templates genéricos</span>
+    <span><em>//</em> suporte pós-lançamento</span>
+  </div>
+</div>
+
+<section id="projetos" class="portfolio">
+  <div class="section-head reveal">
+    <span class="tag">[ 03 / PROJETOS ]</span>
+    <h2>Estruturas que já colocamos no ar.</h2>
+  </div>
+  <div class="portfolio-grid">
+    <article class="portfolio-item reveal">
+      <span class="cat">[ SITE INSTITUCIONAL ]</span>
+      <h3>Consultoria jurídica &amp; contábil</h3>
+      <p>Site institucional para escritório de consultoria no agronegócio, com painel de indicadores do setor.</p>
+    </article>
+    <article class="portfolio-item reveal">
+      <span class="cat">[ LANDING PAGE ]</span>
+      <h3>Marca pessoal</h3>
+      <p>Página construída a partir do Instagram, para transformar seguidores em contato direto.</p>
+    </article>
+    <article class="portfolio-item cta-card reveal">
+      <span class="cat">[ EM BREVE ]</span>
+      <h3>O próximo projeto pode ser o seu.</h3>
+      <p>Fale com a gente e vamos estruturar seu site.</p>
+    </article>
+  </div>
+</section>
+
+<section id="contato" class="cta-final">
+  <div class="section-head reveal">
+    <span class="tag">[ 04 / CONTATO ]</span>
+    <h2>Vamos estruturar o seu site?</h2>
+    <p style="color:rgba(16,25,43,0.65);margin-top:1rem;font-size:1.05rem;">Conte um pouco sobre seu projeto — a gente responde com uma proposta sob medida, sem modelo pronto.</p>
+  </div>
+  <div class="cta-final-actions reveal">
+    <a href="mailto:ola@brainsites.com.br" class="btn-solid">ola@brainsites.com.br</a>
+    <a href="https://wa.me/5500000000000" class="cta-secondary">ou chame no WhatsApp →</a>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <div class="logo">BRAIN<span>SITES</span></div>
+    <p style="margin-top:.6rem;font-size:.9rem;max-width:28ch;">Sites e landing pages, estruturados do zero.</p>
+  </div>
+  <nav class="footer-links">
+    <a href="#servicos">Serviços</a>
+    <a href="#processo">Processo</a>
+    <a href="#projetos">Projetos</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <div class="footer-bottom">
+    <span>© 2026 Brain Sites — todos os direitos reservados.</span>
+    <span>// site estruturado, não gerado.</span>
+  </div>
+</footer>
+
+<script>
+  // header scroll state
+  const header = document.querySelector('header');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 30);
+  }, { passive:true });
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in-view'));
+  }
+
+  // custom cursor
+  const dot = document.querySelector('.cursor-dot');
+  const ring = document.querySelector('.cursor-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  window.addEventListener('mousemove', (e) => {
+    mx=e.clientX; my=e.clientY;
+    dot.style.left=mx+'px'; dot.style.top=my+'px';
+  });
+  (function loop(){
+    rx += (mx-rx)*0.15; ry += (my-ry)*0.15;
+    ring.style.left=rx+'px'; ring.style.top=ry+'px';
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>ring.classList.add('hovered'));
+    el.addEventListener('mouseleave',()=>ring.classList.remove('hovered'));
+  });
+
+  // mobile menu
+  const menuToggle = document.querySelector('.menu-toggle');
+  const mobileNav = document.querySelector('.mobile-nav');
+  const closeBtn = document.querySelector('.close-btn');
+  menuToggle.addEventListener('click', ()=> mobileNav.classList.add('open'));
+  closeBtn.addEventListener('click', ()=> mobileNav.classList.remove('open'));
+  document.querySelectorAll('.mobile-nav a').forEach(el=>
+    el.addEventListener('click', ()=> mobileNav.classList.remove('open'))
+  );
+</script>
+</body>
+</html>
